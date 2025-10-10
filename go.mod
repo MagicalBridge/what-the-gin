@@ -95,4 +95,4 @@ require (
 )
 
 // 本地调试kyberswap-dex-lib
-replace github.com/KyberNetwork/kyberswap-dex-lib => ../kyberswap-dex-lib
+// replace github.com/KyberNetwork/kyberswap-dex-lib => ../kyberswap-dex-lib
