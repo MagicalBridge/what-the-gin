@@ -108,6 +108,39 @@ func generate_btc_native_sigwit_address(c *gin.Context) {
 	})
 }
 
+// 单例模式调试接口
+func debugSingleton(c *gin.Context) {
+	// 第一次获取配置
+	config1 := utils.GetConfig()
+	config1Info := config1.GetInfo()
+
+	// 修改配置
+	config1.SetAppName("DydxProtocol")
+	config1.SetDebugMode(true)
+	modifiedInfo := config1.GetInfo()
+
+	// 第二次获取配置 - 应该返回同一个实例
+	config2 := utils.GetConfig()
+	config2Info := config2.GetInfo()
+
+	// 验证是否为同一个实例
+	isSameInstance := config1 == config2
+
+	c.JSON(200, gin.H{
+		"message":          "单例模式调试结果",
+		"first_get":        config1Info,
+		"after_modify":     modifiedInfo,
+		"second_get":       config2Info,
+		"is_same_instance": isSameInstance,
+		"config_details": gin.H{
+			"app_name":     config1.AppName,
+			"version":      config1.Version,
+			"debug_mode":   config1.DebugMode,
+			"database_url": config1.DatabaseURL,
+		},
+	})
+}
+
 func main() {
 	r := gin.Default()
 
@@ -131,6 +164,7 @@ func main() {
 	r.GET("/generate_btc_legacy_address", generate_btc_legacy_address)
 	r.GET("/generate_btc_nested_sigwit_address", generate_btc_nested_sigwit_address)
 	r.GET("/generate_btc_native_sigwit_address", generate_btc_native_sigwit_address)
+	r.GET("/debugSingleton", debugSingleton)
 
 	if err := r.Run(":9090"); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
